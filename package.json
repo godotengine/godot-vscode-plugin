@@ -347,6 +347,11 @@
 					"default": 10,
 					"description": "How many times the client will attempt to reconnect"
 				},
+				"godotTools.lsp.manualLaunchWait": {
+					"type": "number",
+					"default": 10000,
+					"description": "How long to wait to connect after launching if automatic reconnection is disabled"
+				},
 				"godotTools.scenePreview.previewRelatedScenes": {
 					"enum": [
 						"anyFolder",
