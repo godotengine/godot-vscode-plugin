@@ -361,7 +361,14 @@ export class ClientConnectionManager {
 			}
 			if (item === "Open workspace with Godot Editor") {
 				vscode.commands.executeCommand("godotTools.openEditor");
-				this.connect_to_language_server();
+				if (get_configuration("lsp.autoReconnect.enabled")) {
+					this.connect_to_language_server();
+				} else {
+					setTimeout(
+						() => this.connect_to_language_server(), 
+						get_configuration("lsp.manualLaunchWait")
+					);
+				}
 			}
 		});
 	}
