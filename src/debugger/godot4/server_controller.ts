@@ -19,6 +19,7 @@ import { killSubProcesses, subProcess } from "../../utils/subspawn";
 import { GodotStackFrame, GodotVariable } from "../debug_runtime";
 import { AttachRequestArguments, LaunchRequestArguments, pinnedScene } from "../debugger";
 import { GodotDebugSession } from "./debug_session";
+import { resolve_current_scene } from "./current_scene";
 import { get_sub_values, parse_next_scene_node, split_buffers } from "./helpers";
 import { DecodedVariant, VariantDecoder } from "./variables/variant_decoder";
 import { VariantEncoder } from "./variables/variant_encoder";
@@ -235,25 +236,14 @@ export class ServerController {
 			log.info(`Custom scene argument provided: ${args.scene}`);
 			let filename = args.scene;
 			if (args.scene === "current") {
-				let path = window.activeTextEditor?.document.fileName;
-				if (path === undefined) {
-					const message = "No active editor. Open a file to launch it.";
-					log.warn(message);
-					window.showErrorMessage(message, "Ok");
+				const result = resolve_current_scene(window.activeTextEditor?.document.fileName);
+				if ("error" in result) {
+					log.warn(result.error);
+					window.showErrorMessage(result.error, "Ok");
 					this.abort();
 					return;
 				}
-				if (path.endsWith(".gd")) {
-					path = path.replace(".gd", ".tscn");
-					if (!fs.existsSync(path)) {
-						const message = `Can't find associated scene file for ${path}`;
-						log.warn(message);
-						window.showErrorMessage(message, "Ok");
-						this.abort();
-						return;
-					}
-				}
-				filename = path;
+				filename = result.filename;
 			}
 			if (args.scene === "pinned") {
 				if (!pinnedScene) {
